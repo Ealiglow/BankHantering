@@ -1,40 +1,131 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.ComponentModel.Design;
+using System.Diagnostics.CodeAnalysis;
 using System.Linq;
+using System.Net.Security;
 using System.Security.Principal;
 using System.Text;
+using System.Threading.Channels;
 using System.Threading.Tasks;
+using System.Xml.Linq;
 
 namespace BankHantering
 {
     internal class BankMain
     {
-        List<BankInfo> people = new List<BankInfo>();
+        List<User> people = new List<User>();
+        List<Admin> justAdmin = new List<Admin>();
         string menuChoice;
-        public void run()
-        {
-            Console.Clear();
-            BankInfo bankInfo = new BankInfo();
 
-            //User start menu
-            Console.WriteLine("welcome to the bank management");
-            Console.WriteLine("would you like to; add a new person, add, remove or move money from existing accounts, view all accounts and their currecny");
-            Console.WriteLine("[A]Add new person    [B]Add or remove money      [C]view all accounts and their currency");
+        public void Login()
+        {
+
+            Admin addNewUser = new Admin("Admin", "123");
+            justAdmin.Add(addNewUser);
+            Console.WriteLine("hello, welcome to the bank managment");
+            Console.WriteLine("To countinue, please log in to/create your account");
+            Console.WriteLine("[A]Log in      [B]Create account");
+            Console.WriteLine("");
+
 
             menuChoice = Console.ReadLine();
 
             if (menuChoice.ToUpper() == "A")
             {
-                AddPerson();
+                LoginOnYOurAccount();
+
             }
+            else if (menuChoice.ToUpper() == "B")
+            {
+                AddAccount();
+            }
+
+        }
+
+        public void LoginOnYOurAccount()
+        {
+
+            string name;
+            string password;
+            Console.WriteLine("what is your name?");
+            name = Console.ReadLine();
+
+            Console.WriteLine("what is your password");
+            password = Console.ReadLine();
+
+
+
+            int idFound = -1;
+            for (int i = 0; i < people.Count; i++)
+            {
+                if (people[i].name == name && people[i].password == password)
+                {
+                    idFound = people[i].id;
+
+                }
+                else if (justAdmin[0].name == name && justAdmin[0].password == password)
+                {
+                    Console.Clear();
+                    Console.WriteLine("welcome admin");
+                    Console.WriteLine("logging you in!");
+                    run();
+                    idFound = -2;
+                }
+            }
+            //i want it to take the id and choose the account and log in with the account choosen
+            if ()
+            { 
+            
+            }
+            else
+            {
+                Console.WriteLine("name or password is wrong, try again or add account");
+                Console.WriteLine("[A]Try again     [B]Add new account");
+                menuChoice = Console.ReadLine();
+
+                if (menuChoice.ToUpper() == "A")
+                {
+                    LoginOnYOurAccount();
+                }
+                else if (menuChoice.ToUpper() == "B")
+                {
+                    AddAccount();
+                }
+            }
+
+
+        }
+
+        public void run()
+        {
+            Console.Clear();
+            AccountInfo bankInfo = new AccountInfo();
+
+            //User start menu
+            Console.WriteLine("welcome to the bank management");
+            Console.WriteLine("would you like to; add a new person, add, remove or move money from existing accounts, view all accounts and their currecny");
+            Console.WriteLine("[A]Add new person    [B]Add or remove money      [C]view all accounts      [D]Change account ");
+
+            menuChoice = Console.ReadLine();
+
+            if (menuChoice.ToUpper() == "A")
+            {
+                AddAccount();
+            }
+            
             else if (menuChoice.ToUpper() == "B")
             {
                 ChangingCurrency();
             }
+            
             else if (menuChoice.ToUpper() == "C")
             {
                 ViewAccounts();
+            }
+            else if (menuChoice.ToUpper() == "D")
+            {
+                LoginOnYOurAccount();
             }
 
             else
@@ -45,22 +136,49 @@ namespace BankHantering
         }
 
 
-        public void AddPerson()
+        public void AddAccount()
+        {
+            User addNewUser = new User();
+
+            
+            Console.WriteLine("adding account");
+            Console.WriteLine("what is your name?");
+
+            addNewUser.name = Console.ReadLine();
+            addNewUser.amount = ReadNumber("how much currency do you have?");
+
+            Console.WriteLine("Add a password");
+
+            addNewUser.password = Console.ReadLine();
+
+
+            people.Add(addNewUser);
+
+            Console.WriteLine("account added!, press E to countinue");
+
+
+            menuChoice = Console.ReadLine();
+
+            if (menuChoice.ToUpper() == "E")
+            {
+                run();
+            }
+
+        }
+
+
+        /*public void AddPerson()
         {
             //this method lets you add a new feild (people) with all information to a list
             Console.Clear();
 
             string name;
-            int currency;
 
             Console.WriteLine("what is the persons name?");
 
             name = Console.ReadLine();
 
-            Console.WriteLine("how much does the account have on it?");
-
-            currency = Convert.ToInt32(Console.ReadLine());
-
+            int currency = ReadNumber("how much do they have on their account?");          
             BankInfo bankInfo = new BankInfo(name, currency);
 
             people.Add(bankInfo);
@@ -74,12 +192,24 @@ namespace BankHantering
             {
                 AddPerson();
             }
+            
             else
             {
                 run();
             }
+        }*/
 
+
+        int ReadNumber(string prompt)
+        {
+            int amount;
+            Console.WriteLine(prompt);
+            while (!Int32.TryParse(Console.ReadLine(), out amount))
+                Console.WriteLine($"Not a number, {prompt} ");
+            return (amount);
         }
+
+
         public void ChangingCurrency()
         {
             //this method lets you go in and move currrency inbetween people and lets you view everyone.
@@ -87,44 +217,50 @@ namespace BankHantering
 
             //writes out all the information
             Console.WriteLine("");
-            BankInfo bankInfo = ChooseBankInfo();
+            AccountInfo bankInfo = ChooseBankInfo();
             //ChoseBankInfo();
             Console.WriteLine("would you like to add or remove money, transfer money from one account to the other or go back an choose another account?");
             Console.WriteLine("[+]Add        [-]Remove    [M] move money [B]Back");
+            
             string option;
             option = Console.ReadLine();
+            
             if (option == "+")
             {
                 //using bankInfo so the method Add knows which person that we want to use
                 Add(bankInfo);
             }
+           
             else if (option == "-")
             {
                 Remove(bankInfo);
             }
+           
             else if (option.ToUpper() == "M")
             {
                 MoveMoney(bankInfo, ChooseBankInfo());
             }
+           
             else if (option.ToUpper()== "B")
             {
                 ChangingCurrency();
             }
+            
             else
             {
                 run();
             }
         }
-        public void Add(BankInfo anAccount)
+
+
+        public void Add(User anAccount)
         {
             //this gives us the new added amount by using the choosen account in "choseBankInfo"
-            Console.WriteLine("how much would you like to add?");
 
-            int amountToAdd;
-            amountToAdd = Convert.ToInt32(Console.ReadLine());
+            int amountToAdd = ReadNumber("how much would you like to add?");         
             anAccount.amount += amountToAdd;
+            
             Console.WriteLine($"{anAccount.name} now have {anAccount.amount}kr on their account");
-
             Console.WriteLine("would you like to countinue add/remove more currencies or get back to menu");
             Console.WriteLine("[A]Countinue adding/removing more currencies    [B] go back to menu");
 
@@ -139,18 +275,17 @@ namespace BankHantering
                 run();
             }
         }
-        public void Remove(BankInfo account)
+
+
+        public void Remove(User account)
         {
             Console.WriteLine("");
-            Console.WriteLine("how much would you like to remove?");
 
-            int amountToRemove;
-            amountToRemove = Convert.ToInt32(Console.ReadLine());
+            int amountToRemove = ReadNumber("how much would you like to remove?");
             account.amount -= amountToRemove;
+           
             Console.WriteLine($"{account.name} now have {account.amount}kr on their account");
-
             Console.WriteLine("");
-
             Console.WriteLine("would you like to countinue add/remove more currencies or get back to menu");
             Console.WriteLine("[A]Countinue adding/removing more currencies    [B] go back to menu");
 
@@ -165,35 +300,37 @@ namespace BankHantering
                 run();
             }
         }
+
+
         /// <summary>
         /// Transfers money to Account1 from a new chosen account.
         /// </summary>
         /// <param name="account1"></param>
-        public void MoveMoney(BankInfo account1, BankInfo account2)
+        public void MoveMoney(User account1, User account2)
         {
             Console.WriteLine("");
 
             int amount1 = account1.amount;
-            int userinput;
             int amount2 = account2.amount;
+            int userInput;
             Console.WriteLine($" you have choosen to move money from {account2.name} who has {account2.amount}kr to {account1.name} who has {account1.amount}kr");
             Console.WriteLine("");
-            Console.WriteLine("how much would you like to move?");
-            userinput = Convert.ToInt32(Console.ReadLine());
+            userInput = ReadNumber("how much would you like to move??");
             Console.WriteLine("");
+            
             //checks if the transfer is possible and only transfers if it can
-            if (userinput <= amount2)
+            if (userInput <= amount2)
             {
-                account1.amount = amount1 + userinput;
-                account2.amount = amount2 - userinput;
+                account1.amount = amount1 + userInput;
+                account2.amount = amount2 - userInput;
                 Console.WriteLine($"{account1.name} now has {account1.amount}kr and {account2.name} now has {account2.amount}kr");
             }
-            else if (userinput > amount2)
+            else if (userInput > amount2)
             {
                 Console.WriteLine($"uh-oh, the amount you are trying to move is more than {account2.name} has on their account, no money was moved");
             }
+            
             Console.WriteLine("");
-
             Console.WriteLine("would you like to countinue transfering currecny between account or get back to menu");
             Console.WriteLine("[A]Countinue transfering currency between accounts    [B] go back to menu");
 
@@ -208,7 +345,9 @@ namespace BankHantering
                 run();
             }
         }
-        public BankInfo ChooseBankInfo()
+
+
+        public AccountInfo ChooseBankInfo()
         {
             Console.Clear();
             Console.WriteLine("all accounts");
@@ -229,11 +368,9 @@ namespace BankHantering
            
             Console.WriteLine(result);
 
-            Console.WriteLine("choose account by typing in the id number");
             //lets you choose which user to start moving currency with by using their Id
-            int userChoice;
-            BankInfo bankInfo = new BankInfo();
-            userChoice = Convert.ToInt32(Console.ReadLine());
+            int userChoice = ReadNumber("choose account by typing in the id number");
+            AccountInfo bankInfo = new AccountInfo();
             for (int j = 0; j < people.Count(); j++)
             {
                 if (people[j].id == userChoice)
@@ -244,8 +381,10 @@ namespace BankHantering
                 }
             }
             Console.WriteLine("No user found.");
-            return new BankInfo();
+            return new AccountInfo();
         }
+
+
         public void ViewAccounts()
         {
             Console.Clear();

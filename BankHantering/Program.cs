@@ -5,7 +5,7 @@
         static void Main(string[] args)
         {
             BankMain bankMain = new BankMain();
-            bankMain.run();
+            bankMain.Login();
         }
     }
 }
