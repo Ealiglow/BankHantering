@@ -15,15 +15,16 @@ namespace BankHantering
     internal class BankMain
     {
         List<User> people = new List<User>();
-        List<Admin> justAdmin = new List<Admin>();
+        List<AccountInfo> accounts = new List<AccountInfo>();
+        //List<Admin> justAdmin = new List<Admin>();
         string menuChoice;
 
         public void Login()
         {
-
-            Admin addNewUser = new Admin("Admin", "123");
-            justAdmin.Add(addNewUser);
-            Console.WriteLine("hello, welcome to the bank managment");
+            Console.Clear();
+            User addNewUser = new User("Admin","123");
+            people.Add(addNewUser);
+            Console.WriteLine("hello, welcomes to your bank");
             Console.WriteLine("To countinue, please log in to/create your account");
             Console.WriteLine("[A]Log in      [B]Create account");
             Console.WriteLine("");
@@ -45,7 +46,7 @@ namespace BankHantering
 
         public void LoginOnYOurAccount()
         {
-
+            Console.WriteLine($" user; {people[0].name} password; {people[0].password}");
             string name;
             string password;
             Console.WriteLine("what is your name?");
@@ -55,52 +56,81 @@ namespace BankHantering
             password = Console.ReadLine();
 
 
-
-            int idFound = -1;
+            
+            int idFound = 0;
             for (int i = 0; i < people.Count; i++)
             {
                 if (people[i].name == name && people[i].password == password)
                 {
-                    idFound = people[i].id;
+                    //find a way to send admin to Run() and otherwise send the rest ot NotAdmin()
+                   
+                        Menu(people[i]);
+                        //people[i].UndestandableProcessName();
+                    
+                }
+                
+                else
+                {
+                    Console.WriteLine("name or password is wrong, try again or add account");
+                    Console.WriteLine("[A]Try again     [B]Add new account");
+                    menuChoice = Console.ReadLine();
+
+                    if (menuChoice.ToUpper() == "A")
+                    {
+                        LoginOnYOurAccount();
+                    }
+                    else if (menuChoice.ToUpper() == "B")
+                    {
+                        AddAccount();
+                    }
 
                 }
-                else if (justAdmin[0].name == name && justAdmin[0].password == password)
-                {
-                    Console.Clear();
-                    Console.WriteLine("welcome admin");
-                    Console.WriteLine("logging you in!");
-                    run();
-                    idFound = -2;
-                }
+
             }
-            //i want it to take the id and choose the account and log in with the account choosen
-            if ()
-            { 
-            
+           
+
+        }
+        public void Menu(User user)
+        {
+            Console.Clear();
+
+            AccountInfo startAccount = new AccountInfo("Account", user.amount);
+            accounts.Add(startAccount);
+            //User start menu
+            Console.WriteLine($"welcome {user.name} to the bank");
+            Console.WriteLine("would you like to; add, remove or move you money between accounts, add a new savings account, view all your accounts, log out");
+            Console.WriteLine("[A]Add, remove or move money    [B]Add new savings account      [C]View all your accounts      [D]log out ");
+
+            menuChoice = Console.ReadLine();
+
+            if (menuChoice.ToUpper() == "A")
+            {
+                ChangingCurrency();
+            }
+
+            else if (menuChoice.ToUpper() == "B")
+            {
+               AddSavingsAccount(user);
+            }
+            else if (menuChoice.ToUpper() == "C")
+            {
+                ViewAccounts(user);
+            }
+            else if (menuChoice.ToUpper() == "D")
+            {
+                Login();
             }
             else
             {
-                Console.WriteLine("name or password is wrong, try again or add account");
-                Console.WriteLine("[A]Try again     [B]Add new account");
-                menuChoice = Console.ReadLine();
-
-                if (menuChoice.ToUpper() == "A")
-                {
-                    LoginOnYOurAccount();
-                }
-                else if (menuChoice.ToUpper() == "B")
-                {
-                    AddAccount();
-                }
+                Menu(user); 
             }
-
 
         }
 
-        public void run()
+        public void AdminMenu()
         {
             Console.Clear();
-            AccountInfo bankInfo = new AccountInfo();
+            UserInfo bankInfo = new UserInfo();
 
             //User start menu
             Console.WriteLine("welcome to the bank management");
@@ -121,7 +151,7 @@ namespace BankHantering
             
             else if (menuChoice.ToUpper() == "C")
             {
-                ViewAccounts();
+                ViewUsers();
             }
             else if (menuChoice.ToUpper() == "D")
             {
@@ -130,7 +160,7 @@ namespace BankHantering
 
             else
             {
-                run();
+                AdminMenu();
             }
 
         }
@@ -141,7 +171,7 @@ namespace BankHantering
             User addNewUser = new User();
 
             
-            Console.WriteLine("adding account");
+            Console.WriteLine("adding user");
             Console.WriteLine("what is your name?");
 
             addNewUser.name = Console.ReadLine();
@@ -154,15 +184,10 @@ namespace BankHantering
 
             people.Add(addNewUser);
 
-            Console.WriteLine("account added!, press E to countinue");
+            Console.WriteLine("User added!, press any key to countinue");
 
-
-            menuChoice = Console.ReadLine();
-
-            if (menuChoice.ToUpper() == "E")
-            {
-                run();
-            }
+            Console.ReadKey();
+            Menu(addNewUser);
 
         }
 
@@ -217,7 +242,7 @@ namespace BankHantering
 
             //writes out all the information
             Console.WriteLine("");
-            AccountInfo bankInfo = ChooseBankInfo();
+            User userInfo = ChooseBankInfo();
             //ChoseBankInfo();
             Console.WriteLine("would you like to add or remove money, transfer money from one account to the other or go back an choose another account?");
             Console.WriteLine("[+]Add        [-]Remove    [M] move money [B]Back");
@@ -228,17 +253,17 @@ namespace BankHantering
             if (option == "+")
             {
                 //using bankInfo so the method Add knows which person that we want to use
-                Add(bankInfo);
+                Add(userInfo);
             }
            
             else if (option == "-")
             {
-                Remove(bankInfo);
+                Remove(userInfo);
             }
            
             else if (option.ToUpper() == "M")
             {
-                MoveMoney(bankInfo, ChooseBankInfo());
+                MoveMoney(userInfo, ChooseBankInfo());
             }
            
             else if (option.ToUpper()== "B")
@@ -248,7 +273,7 @@ namespace BankHantering
             
             else
             {
-                run();
+                AdminMenu();
             }
         }
 
@@ -272,7 +297,7 @@ namespace BankHantering
             }
             else
             {
-                run();
+                AdminMenu();
             }
         }
 
@@ -297,7 +322,7 @@ namespace BankHantering
             }
             else
             {
-                run();
+                AdminMenu();
             }
         }
 
@@ -342,12 +367,12 @@ namespace BankHantering
             }
             else
             {
-                run();
+                AdminMenu();
             }
         }
 
 
-        public AccountInfo ChooseBankInfo()
+        public User ChooseBankInfo()
         {
             Console.Clear();
             Console.WriteLine("all accounts");
@@ -370,7 +395,7 @@ namespace BankHantering
 
             //lets you choose which user to start moving currency with by using their Id
             int userChoice = ReadNumber("choose account by typing in the id number");
-            AccountInfo bankInfo = new AccountInfo();
+            UserInfo userInfo = new UserInfo();
             for (int j = 0; j < people.Count(); j++)
             {
                 if (people[j].id == userChoice)
@@ -381,11 +406,11 @@ namespace BankHantering
                 }
             }
             Console.WriteLine("No user found.");
-            return new AccountInfo();
+            return new User();
         }
 
 
-        public void ViewAccounts()
+        public void ViewUsers()
         {
             Console.Clear();
             if (people.Count() == 0)
@@ -420,9 +445,77 @@ namespace BankHantering
 
             if (menuChoice.ToUpper()  == "A")
             {
-                run();
+                AdminMenu();
             }
            
         }
+
+
+        public void AddSavingsAccount(User user)
+        {
+            string name;
+            int balance;           
+            Console.WriteLine("You want to add a new account, to do so please follow the stepse below");
+            Console.WriteLine("1. Name the new account");
+            Console.WriteLine("2. Add the money you would like on the account");
+            Console.WriteLine("3. Go back to start where you can view all accounts now made");
+
+            Console.WriteLine("What is the name of the savings account?");
+            name=Console.ReadLine();
+            Console.WriteLine("How much money would you like to add?");
+            balance = Convert.ToInt32(Console.ReadLine());
+
+            Console.WriteLine($"you have now created a savings account namned {name} with {balance}kr");
+            Console.WriteLine("to see all your current accounts eneter; A, to go back to the menu enter any other key");
+            AccountInfo NewAccount = new AccountInfo(name,balance);
+            accounts.Add(NewAccount);
+
+            menuChoice = Console.ReadLine();
+            if (menuChoice.ToUpper()=="A")
+            {
+                ViewAccounts(user);
+            }
+            else
+            {
+                Menu(user);
+            }
+        }
+
+        public void ViewAccounts(User user)
+        {
+            Console.Clear();
+            if (accounts.Count() == 0)
+            {
+                Console.WriteLine("there is currently no accounts here, try adding an account in the main menu by choosing add people");
+            }
+            else if (accounts.Count() > 0)
+            {
+                Console.WriteLine("all accounts");
+
+                int numberInList = 0;
+                StringBuilder sb = new StringBuilder();
+
+                for (int i = 0; i < accounts.Count(); i++)
+                {
+                    //sorts all information into seperate lines
+                    //each line includes "id(so the user can choose which to click in on), name, amount of money on the account"
+                    numberInList++;
+                    accounts[i].id = numberInList;
+                    sb.AppendLine($"{accounts[i].id} {accounts[i].name} {accounts[i].balance} kr");
+                }
+
+                string allAccounts = sb.ToString();
+
+                Console.WriteLine(allAccounts);
+            }
+            Console.WriteLine("");
+            Console.WriteLine("To get back to the menu press any key");
+            
+            Console.ReadKey();
+            Menu(user);
+
+
+        }
+
     }
 }
